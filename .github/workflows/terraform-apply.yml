@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: "Selecciona APPLY para crear los dos repositorios ECR"
+        description: "Selecciona APPLY para crear la infraestructura completa, incluyendo ECR, VPC y EKS"
         required: true
         type: choice
         options:
