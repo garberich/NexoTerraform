@@ -1,0 +1,53 @@
+name: Terraform Apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Selecciona APPLY para crear los dos repositorios ECR"
+        required: true
+        type: choice
+        options:
+          - CANCEL
+          - APPLY
+        default: CANCEL
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'APPLY'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.0"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Initialize Terraform
+        run: terraform init -input=false
+
+      - name: Validate Terraform
+        run: terraform validate
+
+      - name: Create saved plan
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Show plan
+        run: terraform show -no-color tfplan
+
+      - name: Apply saved plan
+        run: terraform apply -input=false tfplan
